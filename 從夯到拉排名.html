@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夯到拉：拖動分級表 (點擊圖片即可銷毀)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <style>
+        .tier-row { display: flex; border-bottom: 2px solid #000; min-height: 100px; background: #1a1a1b; }
+        .tier-label { width: 100px; min-width: 100px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #000; text-align: center; }
+        .tier-content { flex-grow: 1; display: flex; flex-wrap: wrap; padding: 5px; min-height: 100px; background: #262627; }
+        .draggable-item { width: 80px; height: 80px; margin: 5px; cursor: grab; object-fit: cover; border: 2px solid #444; border-radius: 4px; transition: transform 0.2s; }
+        .draggable-item:active { cursor: grabbing; transform: scale(1.1); }
+        .bg-hang { background-color: #ff0000; }
+        .bg-top { background-color: #fca311; }
+        .bg-human { background-color: #ffeb3b; }
+        .bg-npc { background-color: #ffffa5; }
+        .bg-finished { background-color: #ffffff; }
+        #pool { min-height: 150px; background: #3e3e40; border: 3px dashed #666; margin-top: 20px; border-radius: 10px; }
+        .hint { font-size: 14px; color: #aaa; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white p-4 font-sans">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-black text-center mb-2 italic">🔥 夯到拉：拖動分級表 💩</h1>
+        <p class="hint mb-4">提示：拖動圖片進行分類，點擊圖片即可將其「銷毀」</p>
+        
+        <div class="border-4 border-black rounded-xl overflow-hidden shadow-2xl">
+            <div class="tier-row"><div class="tier-label bg-hang text-white">夯</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-top">顶级</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-human">人上人</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-npc">NPC</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-finished">拉完了</div><div class="tier-content sortable-list"></div></div>
+        </div>
+
+        <div class="mt-6 space-y-4">
+            <button onclick="document.getElementById('upload').click()" class="bg-blue-600 hover:bg-blue-500 w-full py-4 rounded-xl font-bold text-xl shadow-lg transition-all active:scale-95">
+                ＋ 選擇平板裡的圖片
+            </button>
+            <input type="file" id="upload" hidden multiple accept="image/*" onchange="handleUpload(this)">
+            
+            <button onclick="window.location.reload()" class="bg-red-900/50 hover:bg-red-800 w-full py-2 rounded-lg text-sm font-medium border border-red-700">
+                ⚠️ 全部清空 (重開網頁)
+            </button>
+        </div>
+
+        <div id="pool" class="sortable-list p-4 flex flex-wrap shadow-inner">
+            </div>
+    </div>
+
+    <script>
+        // 初始化拖動功能
+        const lists = document.querySelectorAll('.sortable-list');
+        lists.forEach(list => {
+            new Sortable(list, {
+                group: 'shared',
+                animation: 150,
+                ghostClass: 'opacity-20'
+            });
+        });
+
+        // 處理上傳
+        function handleUpload(input) {
+            const pool = document.getElementById('pool');
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'draggable-item';
+                    
+                    // 新增銷毀功能：點擊圖片就刪除
+                    img.onclick = function() {
+                        if(confirm('確定要銷毀這張圖片嗎？')) {
+                            this.remove();
+                        }
+                    };
+                    
+                    pool.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+            // 清空 input 讓同張圖能重複選
+            input.value = "";
+        }
+    </script>
+</body>
+</html>
